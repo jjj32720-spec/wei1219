@@ -1059,5 +1059,24 @@ adaptViews();setCamera('hub');resetAll();document.getElementById('ptStrict').che
  },900+4*1600);
 })();
 </script><script>
-(()=>{let timer;const exit=document.getElementById('v113CoffeeExit');window.__v113ClearReceipt=()=>{clearTimeout(timer);exit.hidden=true};if(window.parent!==window){exit.onclick=()=>window.parent.postMessage({type:'playerOneCoffeeExit'},location.origin);window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=='playerOneCoffeeRewardSummary')return;clearTimeout(timer);timer=setTimeout(()=>{exit.hidden=false},5450)})}})();
+(()=>{
+ const replay=document.getElementById('replay'),exit=document.getElementById('v113CoffeeExit'),finalCard=document.getElementById('finalCard'),finalInner=document.getElementById('finalInner');
+ const home=document.createElement('button');home.id='v117CoffeeHome';home.type='button';home.textContent='回到主頁';home.style.cssText='width:100%;margin-top:9px;padding:12px;background:transparent;border:1px solid #a79d84;border-radius:14px;color:#e8d6b3';exit.insertAdjacentElement('afterend',home);
+ const hideActions=()=>{replay.hidden=true;exit.hidden=true;home.hidden=true};
+ const revealActions=()=>{replay.hidden=false;exit.hidden=false;home.hidden=false};
+ hideActions();replay.addEventListener('click',hideActions);window.__v113ClearReceipt=hideActions;window.__v117RevealCoffeeActions=revealActions;
+ exit.onclick=()=>window.parent!==window&&window.parent.postMessage({type:'playerOneCoffeeExit'},location.origin);
+ home.onclick=()=>window.parent!==window&&window.parent.postMessage({type:'playerOneCoffeeHome'},location.origin);
+ if(window.parent!==window){window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;if(e.data?.type==='playerOneCoffeeActionsReady')revealActions()})}
+ else{new MutationObserver(()=>{if(finalCard.style.display==='flex')setTimeout(revealActions,5550)}).observe(finalCard,{attributes:true,attributeFilter:['style']})}
+ new MutationObserver(()=>{
+  const title=finalInner.querySelector('h2');if(!title||title.textContent.trim()!=='咖啡還沒好，小剛先催了'||finalInner.dataset.v117Timeout==='1')return;
+  finalInner.dataset.v117Timeout='1';title.textContent='咖啡還沒好，小剛先不好了😡';
+  const paragraph=finalInner.querySelector('p'),retry=finalInner.querySelector('#retryFull');if(!paragraph||!retry)return;
+  const lines=['五分鐘倒數歸零，已經九點半了。','咖啡還沒沖完，手機卻突然震動起來。','小剛：「惟程，214 怎麼沒人？到我辦公室來。」','你看著手中還沒完成的咖啡，只能趕緊放下手沖壺。','咖啡沒喝到，實驗室還遲到了。','看來只能重新挑戰，試著在九點半之前完成這杯咖啡！'];
+  paragraph.replaceChildren();retry.style.visibility='hidden';retry.style.opacity='0';retry.style.transition='opacity .35s ease';
+  lines.forEach((line,i)=>{const row=document.createElement(i===4?'strong':'span');row.textContent=line;row.style.cssText='display:block;opacity:0;transform:translateY(7px);transition:opacity .45s ease,transform .45s ease;margin:0 0 12px';paragraph.append(row);setTimeout(()=>{row.style.opacity='1';row.style.transform='translateY(0)'},350+i*1050)});
+  setTimeout(()=>{retry.style.visibility='visible';retry.style.opacity='1'},350+lines.length*1050);
+ }).observe(finalInner,{childList:true,subtree:true});
+})();
 </script></body></html>
