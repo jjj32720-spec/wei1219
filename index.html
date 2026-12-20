@@ -1410,14 +1410,8 @@ function travel(){
  window.scrollTo(0,0)
 }
 function journeyOpen(stage){
- if(!window.tripPages){
- const loader=document.createElement('script');loader.src='travel.js?v=119';
- loader.onload=()=>{if(document.querySelector('.tripScene')&&window.tripPages)journeyOpen(stage)};
- loader.onerror=()=>toast('找不到 travel.js，請確認兩個檔案在同一層');
- document.head.append(loader);return
- }
  app.innerHTML='<div style="position:fixed;inset:0;background:#101830;z-index:99999;display:flex;flex-direction:column"><button style="background:#172944;border:0;color:#fff1cd;text-align:left;padding:12px 18px;font-weight:bold" onclick="travel()">‹ 旅行古堡</button><iframe title="旅行挑戰" style="border:none;width:100%;flex:1;min-height:0"></iframe></div>';
- const game=app.querySelector('iframe');game.srcdoc=window.tripPages[stage];game.onload=()=>game.focus()
+ const game=app.querySelector('iframe');game.src='travel.html#'+stage;game.onload=()=>game.focus()
 }
 
 let circuitState=null;const circuitGoal=[0,1,2,3,0,1,2,3,0],wireGlyph=['┗','┏','┓','┛'];
