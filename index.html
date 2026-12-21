@@ -1353,66 +1353,26 @@ function musicRhythmRestoreRoomAudio(){if(musicRhythmPreviousAudioActive&&audioO
 function musicStart(track,difficulty){if(!musicTrackIsOpen(track||musicSelectedTrack)){musicSongSelect();return}cleanup();if(document.getElementById('player-one-rhythm-layer'))return;musicRhythmSuspendRoomAudio();musicRhythmOpen=true;const layer=document.createElement('div');layer.id='player-one-rhythm-layer';layer.style.cssText='position:fixed;inset:0;z-index:2147483600;background:#090b1a;display:flex;flex-direction:column;overflow:hidden';const bar=document.createElement('div');bar.style.cssText='height:44px;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:4px 14px;background:#121329;color:#fff;font:13px system-ui';bar.innerHTML='<span>🎵 PLAYER ONE · RHYTHM STAGE</span><div style="display:flex;gap:8px"><button id="rhythm-claim" style="display:none;border:0;border-radius:10px;padding:6px 10px;background:#d8b5ff;color:#161024;font-weight:bold">💎 領取音樂核心</button><button id="rhythm-exit" style="border:1px solid #777;border-radius:10px;padding:6px 10px;background:transparent;color:white">✕ 返回</button></div>';const iframe=document.createElement('iframe');iframe.title='PLAYER ONE 三首歌節奏舞台';iframe.setAttribute('allow','autoplay');iframe.style.cssText='border:0;width:100%;flex:1;min-height:0;background:#090b1a';layer.append(bar,iframe);document.body.appendChild(layer);const encoded=document.getElementById("embedded-rhythm-stage").textContent.trim();const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));iframe.srcdoc=window.upgradeRhythm(new TextDecoder("utf-8").decode(bytes));iframe.addEventListener('load',()=>{try{iframe.contentWindow.postMessage({type:'playerOneLaunch',song:track||musicSelectedTrack,difficulty:difficulty||'normal'},'*')}catch(e){}});document.getElementById('rhythm-exit').onclick=()=>{musicRhythmClose();musicSongSelect()};document.getElementById('rhythm-claim').remove();}
 function musicRhythmClose(){musicRhythmOpen=false;document.getElementById('player-one-rhythm-layer')?.remove();musicRhythmRestoreRoomAudio()}
 window.addEventListener('message',e=>{if(!musicRhythmOpen||e.source!==document.querySelector('#player-one-rhythm-layer iframe')?.contentWindow||!['playerOneRhythmResult','playerOneReturnToSongs'].includes(e.data?.type))return;if(e.data.type==='playerOneReturnToSongs'){musicRhythmClose();musicSongSelect();return;}const score=Math.max(0,Math.round(Number(e.data.score)||0));if(score>(S.musicBest||0)){S.musicBest=score;save()}if(e.data.completed===true){const track=e.data.song;const index=Object.keys(musicTrackInfo).indexOf(track);if(index>=0&&index<musicUnlockedCount()&&index<2){const previous=musicUnlockedCount();S.musicUnlockedCount=Math.max(previous,index+2);save();if(S.musicUnlockedCount>previous)toast('🎵 已解鎖：'+musicTrackInfo[Object.keys(musicTrackInfo)[index+1]][0])}}/* V11.1: claim core only at studio after all three main objectives */},false);
-const journeyStages=[
- ['quiz','記憶審判','26 題旅行默契挑戰','M4 4h6q2 0 2 2 0-2 2-2h6v15h-6l-2 2-2-2H4zM12 6v15M6 9h3m6 0h3'],
- ['gallery','小紅鼻旅行畫廊','找出差異，再排回時間順序','M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8a1 1 0 1 0 .1 0'],
- ['runner','最後登機任務','閃過人潮，趕往 99 號登機門','M3 11l7-3 1-6h2l1 6 7 3v3l-7-2-1 6 3 2v1l-4-1-4 1v-1l3-2-1-6-7 2z']
-];
 function journeyPay(id,value){
  const w=playerOneWallet(),key='trip:'+id,prev=Number(w.claims[key]||0);
  const used=(w.claims['v111:travel:basic']?700:0)+(w.claims['v111:travel:advanced']?100:0)+Object.keys(w.claims).filter(k=>k.startsWith('trip:')).reduce((sum,k)=>sum+Number(w.claims[k]),0);
  const delta=Math.max(0,Math.min(800-used,value-prev));
- if(delta){w.claims[key]=prev+delta;w.coins+=delta;playerOneSaveWallet(w)}
+ if(delta){w.claims[key]=prev+delta;w.coins+=delta;playerOneSaveWallet(w);window.playerOneRefreshBalance?.()}
  return delta
-}
-function journeyFinish(stage){
- S.trip=S.trip||{};
- S.trip[stage]=true;save();
- if(journeyStages.every(([k])=>S.trip[k])){
-   const extra=journeyPay('full',285);
-   window.playerOneMarkWorld('travel');
-   if(extra)S.trip.notice=extra;
-   save()
- }
 }
 function travel(){
  cleanup();soccerNavigationActive=false;
- const progress=S.trip||{},count=journeyStages.filter(([k])=>progress[k]).length;
- const notices=progress.notice;
- if(notices){delete progress.notice;save()}
- frame('🧳 旅行古堡','點選任一張旅票開始。完成問答、畫廊與登機任務，點亮旅行世界。重玩只補發尚未拿到的獎勵。',`
- <style>
- .tripScene{position:relative;overflow:hidden;border-radius:19px;background:#172944;color:#fff6df;box-shadow:0 8px 20px #26244933;padding-bottom:10px}
- .tripScene svg{display:block}.tripScene .ticket{display:flex;align-items:center;text-align:left;gap:12px;padding:13px 12px;margin:0 auto 9px;width:94%;border:none;background:#fff7e3;color:#273552;border-radius:13px;box-shadow:0 4px #aa8061;transition:transform .15s}
- .tripScene .ticket:hover{transform:translateY(-2px)}.tripScene .ticket:active{transform:translateY(2px)}
- .ticket .seal{background:#b85846;color:#fff4dc;border-radius:50%;padding:10px}.ticket:nth-of-type(2) .seal{background:#258079}.ticket:nth-of-type(3) .seal{background:#455d93}
- .ticket b{display:block;font-size:clamp(15px,4vw,19px)}.ticket small{font-size:12px;color:#666077}.ticket .stub{border-left:2px dashed #d2bda1;margin-left:auto;padding:8px 0 8px 10px;font:bold 17px Georgia;color:#905032}
- .tripScene .passport{display:flex;justify-content:space-between;padding:12px 5%;letter-spacing:1px;font-size:12px;font-weight:bold;color:#ffdb94}
- </style>
- <div class="tripScene">
- <svg viewBox="0 0 600 242" width="100%" aria-label="暮色中的愛丁堡古堡">
- <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#313868"/><stop offset=".62" stop-color="#c57688"/><stop offset="1" stop-color="#ffcd84"/></linearGradient>
- <pattern id="lanterns" width="21" height="24" patternUnits="userSpaceOnUse"><rect x="4" y="6" width="5" height="10" rx="2" fill="#ffd38a"/></pattern></defs>
- <path fill="url(#dusk)" d="M0 0H600V242H0z"/><circle cx="480" cy="114" r="76" fill="#ffedb4"/>
- <path d="M0 187L74 138 140 180 223 154 300 187 413 128 512 191 600 129V242H0" fill="#856185"/>
- <path fill="#484061" d="M260 205v-55h34v-24h33v-21h45V72h30v55h22V90h59v40h21V70h25v60h19v32h32v40z"/>
- <path fill="#252f50" d="M295 170v-37h9v6h9v-6h10v6h10v-6h9v37h9v-54h38v-14h46V63h23v39h33v50h17v-38h44v67L420 206zM428 64l18-43 19 43zM366 73l21-41 21 41zM498 71l18-49 19 49z"/>
- <path d="M446 23V6l27 6-27 6" fill="#e99d50" stroke="#ffca80" stroke-width="2"/>
- <path fill="url(#lanterns)" d="M352 120h134v39H352zM433 70h25v23h-25zM505 78h24v25h-24zM514 119h34v40h-34z"/>
- <path fill="#172944" d="M0 189l48-12 66 19 65-5 51-21 39 6 55-22 81 8 67-7 49 14 79 6v67H0z"/>
- <g fill="#fff1cd"><text x="30" y="46" font-size="13" font-weight="bold" letter-spacing="4">PLAYER ONE  ✦  03</text>
- <text x="28" y="100" font-family="Georgia,serif" font-size="46" font-weight="bold">Castle of</text><text x="28" y="149" font-family="Georgia,serif" font-style="italic" font-size="52">Journeys</text>
- <text x="277" y="55" font-size="24">✦</text><text x="559" y="38">✧</text></g>
- <path d="M30 211Q160 181 252 210T554 199" fill="none" stroke="#f1bd78" stroke-width="2" stroke-dasharray="5 7"/><text x="550" y="207" fill="#ffe4aa" font-size="32">✈</text></svg>
- ${journeyStages.map(([key,title,desc,path],i)=>`<button class="ticket" onclick="journeyOpen('${key}')"><span class="seal"><svg width="23" height="23" viewBox="0 0 24 24"><path d="${path}" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"/></svg></span><span><b>${title}</b><small>${desc}</small></span><span class="stub">${progress[key]?'✓':'0'+(i+1)}</span></button>`).join('')}
- <div class="passport"><span>TRAVEL PASS</span><span>${count} / 3　${count===3?'旅程完成':'已完成'}</span></div></div>`);
- if(notices)toast('旅行世界完成！ 🪙 +'+notices);
+ frame('🧳 小紅鼻旅行記','上下滑動換道，輕點跳過行李箱。跑到登機門後，完成入境問答、找不同和時間牆。',`
+ <style>#tripFrame{display:block;width:100%;height:clamp(480px,calc(100dvh - 155px),860px);border:none;border-radius:16px;background:#fff6e8}.v10-scene:has(#tripFrame){padding:9px}.v10-scene:has(#tripFrame) h2{font-size:18px;margin:4px 0}#app:has(#tripFrame){padding-bottom:4px}</style>
+ <iframe title="小紅鼻旅行記" id="tripFrame" src="travel.html?v=22"></iframe>`)
  window.scrollTo(0,0)
+ const f=document.getElementById('tripFrame')
+ f.onload=()=>f.focus()
 }
-function journeyOpen(stage){
- app.innerHTML='<div style="position:fixed;inset:0;background:#101830;z-index:99999;display:flex;flex-direction:column"><button style="background:#172944;border:0;color:#fff1cd;text-align:left;padding:12px 18px;font-weight:bold" onclick="travel()">‹ 旅行古堡</button><iframe title="旅行挑戰" style="border:none;width:100%;flex:1;min-height:0"></iframe></div>';
- const game=app.querySelector('iframe');game.src='travel.html#'+stage;game.onload=()=>game.focus()
+function tripStage(n){
+ S.trip=S.trip||{};if(n>=1)S.trip.runner=true;if(n>=2)S.trip.quiz=true;if(n>=4){S.trip.gallery=true;window.playerOneMarkWorld('travel')}save()
 }
+
 
 let circuitState=null;const circuitGoal=[0,1,2,3,0,1,2,3,0],wireGlyph=['┗','┏','┓','┛'];
 function electric(){cleanup();circuitState=circuitGoal.map((v,i)=>(v+[1,2,3,1,3,2,2,1,3][i])%4);drawCircuit()}
