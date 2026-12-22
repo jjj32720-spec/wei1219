@@ -932,7 +932,7 @@ function soccerPack(fromShop=false,keeper=false){
  }
 }
 function soccerClosePack(){const overlay=document.getElementById('soccer-pack-overlay');if(!overlay)return;const shop=overlay.dataset.returnShop==='1';overlay.remove();if(S.done.length===5&&S.footballOwned?.includes(5)&&!S.aceFinaleSeen){finale();return}if(shop)playerOnePackShop();else if(soccerNavigationActive)soccerLobby()}
-function soccerAce(){ensureFootball();if(S.aceUnlocked){if(S.footballOwned.includes(5)){frame('👑 ACE · 99','SECRET LEGEND · PLAYER 006',`<div class="foot-pack">${soccerPortrait(5,true)}<h2 style="color:white">ACE · #99</h2><p>王牌救援 · 特別助攻</p></div><div class="center"><button class="btn" onclick="soccerLobby()">返回</button></div>`);return;}if(!S.acePackPending){S.acePackPending=true;save()}toast('👑 隱藏王牌已現身！前往開啟卡包，迎接傳奇球員 ACE #99！');soccerPack();return;}if(['soccer','music','travel','coffee','electric'].every(id=>S.done.includes(id))){S.aceUnlocked=true;S.acePackPending=true;save();soccerPack()}else toast('神祕球員尚未解鎖 · 探索其他世界尋找線索')}
+function soccerAce(){if(['soccer','music','travel','coffee','electric'].every(id=>S.done.includes(id))&&!S.footballOwned?.includes(5)){finale();return}ensureFootball();if(S.aceUnlocked){if(S.footballOwned.includes(5)){frame('👑 ACE · 99','SECRET LEGEND · PLAYER 006',`<div class="foot-pack">${soccerPortrait(5,true)}<h2 style="color:white">ACE · #99</h2><p>王牌救援 · 特別助攻</p></div><div class="center"><button class="btn" onclick="soccerLobby()">返回</button></div>`);return;}if(!S.acePackPending){S.acePackPending=true;save()}toast('👑 隱藏王牌已現身！前往開啟卡包，迎接傳奇球員 ACE #99！');soccerPack();return;}if(['soccer','music','travel','coffee','electric'].every(id=>S.done.includes(id))){S.aceUnlocked=true;S.acePackPending=true;save();soccerPack()}else toast('神祕球員尚未解鎖 · 探索其他世界尋找線索')}
 
 function soccer(){cleanup();soccerRound=1;ensureFootball(true);if(!S.footballStarterPackSeen)soccerStarterPack();else soccerLobby()}
 function soccerLobby(){
@@ -1508,7 +1508,9 @@ function electricFinalPick(i){if(i!==3){toast(['教授：那就再測一組。',
 
 
 function electricClaim(){if(!e2State().finished)return;window.playerOneCoreReward?.('electric');window.playerOneMarkWorld?.('electric');home()}
-function finale(){if(S.done.length!==5)return;if(!S.footballOwned?.includes(5)){S.aceUnlocked=true;S.acePackPending=true;save();cleanup();app.innerHTML=head()+`<section class="panel center"><div class="confetti">💎 ✨ 💎</div><h1>五大核心集結</h1><p>所有世界已完成，最後一份驚喜正在等你。</p><button class="btn" onclick="soccerPack()">開啟專屬卡包</button></section>`;return;}S.aceFinaleSeen=true;save();cleanup();setMusicTheme('finale');playEffect('win');app.innerHTML=head()+`<section class="panel center"><div class="confetti">🎂🎊🏆</div><h1>MISSION COMPLETE!</h1><h2>生日快樂！</h2><p>恭喜最強玩家完成五個世界！</p><p>足球場上的關鍵一擊、咖啡實驗室的完美手沖、舞台上的旋律、遠方的冒險，以及馬達控制室——每個世界都不是隨機選的。</p><p><b>因為這些，都是你身上很特別的一部分。</b></p><p>希望新的一歲，還有好多想踢的比賽、想聽的歌、想喝的咖啡，以及想去的地方等著你。</p><div style="font-size:58px">💌</div><p><b>Happy Birthday, Player One!</b></p><p class="muted">— 來自為你偷偷設計這場冒險的人 ♡</p><button class="btn alt" onclick="home()">回到世界地圖</button></section>`}
+function finale(){if(!['soccer','music','travel','coffee','electric'].every(id=>S.done.includes(id)))return;cleanup();clearInterval(audioTimer);audioTimer=null;if(audioCtx&&window.sceneAudioEnvelopes){for(const env of window.sceneAudioEnvelopes){try{env.gain.setTargetAtTime(.0001,audioCtx.currentTime,.03)}catch(e){}}}app.innerHTML='<iframe id="playerone-finale-frame" title="PLAYER ONE 最終章" allow="autoplay" src="finale.html?v=5" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#0c1019"></iframe>';}
+window.addEventListener('message',function(e){const f=document.getElementById('playerone-finale-frame');if(!f||e.source!==f.contentWindow||e.origin!==location.origin||!['soccer','music','travel','coffee','electric'].every(id=>S.done.includes(id)))return;if(e.data?.type==='playerone-finale-ace'){ensureFootball();if(!S.footballOwned.includes(5))S.footballOwned.push(5);S.aceUnlocked=true;S.acePackPending=false;S.acePackSeen=true;S.footballPackEverOpened=true;save()}if(e.data?.type==='playerone-finale-end'&&S.footballOwned?.includes(5)){S.aceFinaleSeen=true;save();home();if(audioOn)restartAudio()}});
+
 
 
 // Original procedural music: generated with Web Audio, no copyrighted recordings or external assets.
@@ -1876,7 +1878,7 @@ const cmOriginalCleanup=cleanup;cleanup=function(){cmStop();cmOriginalCleanup()}
   const packOriginal=playerOnePackShop;
   playerOnePackShop=function(){packOriginal();document.querySelector('.kane-shop-view')?.insertAdjacentHTML('beforeend','<details style="margin-top:20px;text-align:left"><summary>各世界 Coins 獎勵（總額 5,000）</summary><p>足球 1,200 · 音樂 1,300 · 咖啡 700 · 旅行 1,100 · 電機 700</p><p>每項獎勵只能領取一次。每包 200 Coins。旅行限定包不占一般卡包名額，原有卡包保留。</p></details>')};
   const homeOriginal=home;
-  home=function(){document.body.classList.remove('v114-coffee-playing');homeOriginal();updateBalance();if(S.done.length===5&&!S.aceFinaleSeen)finale()};
+  home=function(){document.body.classList.remove('v114-coffee-playing');homeOriginal();updateBalance();if(['soccer','music','travel','coffee','electric'].every(id=>S.done.includes(id))){if(!S.aceFinaleSeen)finale();else{const btn=document.createElement("button");btn.className="btn";btn.textContent="最終章 · 結局回顧";btn.onclick=finale;app.appendChild(btn)}}};
   // Migrate the old all-five payout so previous players cannot receive the same 400 Coins twice.
   const oldFootballWallet=playerOneWallet();
   if(oldFootballWallet.claims['football:basic:all-five']){for(const mode of soccerRewardModes)oldFootballWallet.claims['football:basic:'+mode]=true;playerOneSaveWallet(oldFootballWallet)}
